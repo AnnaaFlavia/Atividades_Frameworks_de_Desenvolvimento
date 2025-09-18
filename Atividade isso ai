@@ -1,0 +1,76 @@
+from abc import ABC, abstractmethod
+
+class EstadoPacote(ABC):
+    @abstractmethod
+    def proximo(self, pacote):
+        pass
+
+class Recebido(EstadoPacote):
+    def proximo(self, pacote):
+        print("Pacote recebido → enviando para entrega")
+        pacote.estado = Entregue()
+
+class Entregue(EstadoPacote):
+    def proximo(self, pacote):
+        print("Pacote entregue → iniciando rastreio")
+        pacote.estado = Rastreando()
+
+class Rastreando(EstadoPacote):
+    def proximo(self, pacote):
+        print("Pacote em rastreio → agora em monitoramento")
+        pacote.estado = Monitorando()
+
+class Monitorando(EstadoPacote):
+    def proximo(self, pacote):
+        print("Pacote monitorado → fim do fluxo")
+
+class EstrategiaPacote(ABC):
+    @abstractmethod
+    def processar(self):
+        pass
+
+class PacoteNacional(EstrategiaPacote):
+    def processar(self):
+        print("🇧🇷 Processando pacote nacional")
+
+class PacoteInternacional(EstrategiaPacote):
+    def processar(self):
+        print("Processando pacote internacional")
+
+class PacoteUrgente(EstrategiaPacote):
+    def processar(self):
+        print("Processando pacote urgente com prioridade")
+
+class Pacote:
+    def __init__(self, estrategia: EstrategiaPacote):
+        self.estado = Recebido()  
+        self.estrategia = estrategia
+
+    def avancar(self):
+        self.estado.proximo(self)
+
+    def processar(self):
+        self.estrategia.processar()
+
+acoes = {
+    "receber": lambda pacote: pacote.processar(),
+    "avancar": lambda pacote: pacote.avancar()
+}
+
+def executar():
+    pacotes = [
+        Pacote(PacoteNacional()),
+        Pacote(PacoteInternacional()),
+        Pacote(PacoteUrgente())
+    ]
+
+    for pacote in pacotes:
+        acoes["receber"](pacote)   
+        acoes["avancar"](pacote)   
+        acoes["avancar"](pacote)   
+        acoes["avancar"](pacote)   
+        acoes["avancar"](pacote)  
+        print("-" * 40)
+
+
+executar()
